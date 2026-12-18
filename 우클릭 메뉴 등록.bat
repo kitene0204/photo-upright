@@ -10,6 +10,12 @@ if not exist "%BAT%" (
 reg add "HKCU\Software\Classes\Directory\shell\사진세우기" /ve /d "사진 세우기" /f >nul
 reg add "HKCU\Software\Classes\Directory\shell\사진세우기" /v Icon /d "%~dp0icon.ico" /f >nul
 reg add "HKCU\Software\Classes\Directory\shell\사진세우기\command" /ve /d "\"%BAT%\" \"%%1\"" /f >nul
+reg add "HKCU\Software\Classes\SystemFileAssociations\.jpg\shell\사진세우기" /ve /d "사진 세우기" /f >nul
+reg add "HKCU\Software\Classes\SystemFileAssociations\.jpg\shell\사진세우기" /v Icon /d "%~dp0icon.ico" /f >nul
+reg add "HKCU\Software\Classes\SystemFileAssociations\.jpg\shell\사진세우기\command" /ve /d "\"%BAT%\" \"%%1\"" /f >nul
+reg add "HKCU\Software\Classes\SystemFileAssociations\.jpeg\shell\사진세우기" /ve /d "사진 세우기" /f >nul
+reg add "HKCU\Software\Classes\SystemFileAssociations\.jpeg\shell\사진세우기" /v Icon /d "%~dp0icon.ico" /f >nul
+reg add "HKCU\Software\Classes\SystemFileAssociations\.jpeg\shell\사진세우기\command" /ve /d "\"%BAT%\" \"%%1\"" /f >nul
 echo.
 echo 등록했어요. 이제 폴더를 마우스 오른쪽 단추로 누르면 "사진 세우기"가 보여요.
 echo (윈도우 11에서는 "더 많은 옵션 표시"를 누르면 나와요.)

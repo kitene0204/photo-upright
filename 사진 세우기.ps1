@@ -138,6 +138,10 @@ Write-Host '누운 사진이 있는 폴더:'
 $jobs | Group-Object { $_.File.DirectoryName } | ForEach-Object { Write-Host ("  {0,4}장  {1}" -f $_.Count, $_.Name) }
 Write-Host ''
 Write-Host "모두 $($jobs.Count)장을 화질 손실 없이 세웁니다." -ForegroundColor Cyan
+Write-Host '원본을 따로 보관해 둘까요? 각 폴더 안에 "세우기전 백업" 폴더를 만들어 원본을 복사해 둡니다. (용량이 그만큼 더 필요해요)'
+$ans = (Read-Host '백업 만들기: Y = 만들기 / 그냥 엔터 = 안 만들기').Trim()
+$Backup = $ans -match '^[yYㅛ]'
+if ($Backup) { Write-Host '→ 원본을 백업하면서 세웁니다.' -ForegroundColor Cyan } else { Write-Host '→ 백업 없이 바로 세웁니다.' -ForegroundColor Cyan }
 
 # 3) 세우기 → 확인 → 바꿔치기
 $done = 0; $failed = @(); $i = 0
@@ -155,6 +159,12 @@ foreach ($j in $jobs) {
     if ((Get-Orientation $tmp) -ne 1) { throw '회전 표시가 안 바뀌어서 건너뜀' }
 
     $ct = $f.CreationTime; $wt = $f.LastWriteTime
+    if ($Backup) {
+      $bdir = Join-Path $f.DirectoryName '세우기전 백업'
+      if (-not (Test-Path -LiteralPath $bdir)) { New-Item -ItemType Directory -Path $bdir | Out-Null }
+      $bfile = Join-Path $bdir $f.Name
+      if (-not (Test-Path -LiteralPath $bfile)) { Copy-Item -LiteralPath $f.FullName -Destination $bfile }
+    }
     Move-Item -LiteralPath $tmp -Destination $f.FullName -Force
     $n = Get-Item -LiteralPath $f.FullName
     $n.CreationTime = $ct; $n.LastWriteTime = $wt                      # 날짜는 원래대로
@@ -170,6 +180,7 @@ Write-Progress -Activity '사진 세우는 중' -Completed
 Write-Host ''
 Write-Host '===== 끝났어요 =====' -ForegroundColor Green
 Write-Host "세운 사진: $done 장"
+if ($Backup -and $done) { Write-Host '원본은 각 폴더의 "세우기전 백업" 폴더에 있어요. 확인한 뒤 지우셔도 돼요.' }
 if ($failed.Count) {
   Write-Host "건너뛴 사진: $($failed.Count) 장 (원본 그대로)" -ForegroundColor Red
   $failed | ForEach-Object { Write-Host "  $_" -ForegroundColor Red }

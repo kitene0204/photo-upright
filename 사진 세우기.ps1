@@ -9,6 +9,21 @@ $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName PresentationCore, WindowsBase
 $Img = 'System.Windows.Media.Imaging'
 
+# 새 버전 확인: GitHub의 version.txt와 내 version.txt를 비교해 더 높으면 알려 준다. 인터넷이 안 되거나 실패하면 조용히 넘어간다.
+$Version = '1.0'
+try {
+  $vf = Join-Path $PSScriptRoot 'version.txt'
+  if (Test-Path $vf) { $Version = (Get-Content $vf -Raw).Trim() }
+  [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+  $latest = (Invoke-WebRequest 'https://raw.githubusercontent.com/kitene0204/photo-upright/main/version.txt' -UseBasicParsing -TimeoutSec 3).Content.Trim()
+  if ([version]$latest -gt [version]$Version) {
+    Write-Host ''
+    Write-Host "★ 새 버전($latest)이 나왔어요. (지금 $Version)" -ForegroundColor Yellow
+    Write-Host '  https://github.com/kitene0204/photo-upright 에서 Code → Download ZIP 으로 받아 덮어쓰세요.' -ForegroundColor Yellow
+    Write-Host ''
+  }
+} catch { }
+
 function Pause-End($msg) { if ($msg) { Write-Host $msg }; Read-Host '엔터를 누르면 창이 닫힙니다' | Out-Null; exit }
 
 # 사진의 회전 정보(1=정상, 3=거꾸로, 6=오른쪽으로 누움, 8=왼쪽으로 누움)를 읽는다
